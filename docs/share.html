@@ -6,16 +6,19 @@
 h1{font-size:20px;margin:4px 0 12px}h2{font-size:19px;margin:0 0 4px}.muted{color:var(--muted);font-size:14px;margin:4px 0 12px}
 input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
 label{display:block;margin:10px 0;font-size:14px;color:var(--muted)}label input{margin-top:4px;color:var(--ink)}
-.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:#f1f1f1;font-weight:600;margin-top:10px;text-align:center;text-decoration:none;color:var(--ink);cursor:pointer}
-.btn.main{background:var(--yel);color:var(--yel-ink)}
-.row{display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px;align-items:center}.row button{padding:11px 14px;border:0;border-radius:10px;background:var(--yel);font-weight:700}
+/* (원본, 2026-11-30 송찬영 [AI]) .btn{...border:0;border-radius:12px;background:#f1f1f1...} .btn.main{background:var(--yel);color:var(--yel-ink)} .row button{...border:0;border-radius:10px;background:var(--yel)...} */
+/* 2026-11-30 13:20 송찬영 [AI] 버튼은 예전 모양 그대로(노란색 싫다 하심) - 연파랑 #e8efff + 회색 테두리 */
+.btn{display:block;width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;background:#e8efff;margin-top:10px;text-align:center;text-decoration:none;color:var(--ink);cursor:pointer}
+.btn.main{font-weight:600}
+.row{display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px;align-items:center}.row button{padding:11px 12px;border:1px solid #bbb;border-radius:8px;background:#e8efff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{background:#f4f4f4;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px}.chip button{border:0;background:none;color:var(--muted);padding:0 6px}
 .opt{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 42px;margin:8px 0;cursor:pointer;user-select:none}
 .opt .bar{position:absolute;inset:0 auto 0 0;background:var(--bar);opacity:.45;z-index:0}.opt>*{position:relative;z-index:1}
 .opt .ck{position:absolute;left:12px;top:13px;width:20px;height:20px;border:2px solid #bbb;border-radius:50%}
 .opt.on{border-color:#e6c800;background:var(--on)}.opt.on .ck{border-color:#e6c800;background:#e6c800}.opt.on .ck::after{content:"✓";color:#fff;font-size:13px;position:absolute;left:3px;top:-1px}
 .opt .n{float:right;font-weight:700}.opt .who{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.opt .cf{float:right;margin-left:8px;border:0;border-radius:8px;background:#222;color:#fff;font-size:13px;padding:3px 9px}
+/* (원본, 2026-11-30 송찬영 [AI]) .opt .cf{...border:0;border-radius:8px;background:#222;color:#fff...} */
+.opt .cf{float:right;margin-left:8px;border:1px solid #bbb;border-radius:8px;background:#e8efff;color:var(--ink);font-size:13px;padding:3px 9px}
 .done{background:var(--on);border-radius:12px;padding:14px;margin:12px 0;font-size:17px}
 .mine a{display:block;padding:9px 0;color:var(--ink);border-bottom:1px solid var(--line);text-decoration:none}
 #status{color:#8a6d00;min-height:1em;font-size:14px}
