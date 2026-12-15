@@ -198,7 +198,8 @@
   function schedule(current) {
     if (current !== generation || !session || !visible()) return;
     if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(() => { timer = null; return poll(); }, 3000);
+    // (원본, 2026-12-15 송찬영 [AI]) timer = setTimeout(() => { timer = null; return poll(); }, 3000);
+    timer = setTimeout(() => { timer = null; return poll(); }, 1500);
   }
 
   async function poll() {
@@ -265,7 +266,22 @@
   function avatarEl(url, name) {
     const face = document.createElement('span');
     face.className = 'avatar';
-    face.setAttribute('aria-hidden', 'true');
+    // (원본, 2026-12-15 송찬영 [AI]) face.setAttribute('aria-hidden', 'true');
+    if (url && AVATAR.test(url)) {
+      face.setAttribute('role', 'button');
+      face.setAttribute('tabindex', '0');
+      face.setAttribute('aria-label', `${name || ''} 프로필 사진 크게 보기`);
+      face.style.cursor = 'zoom-in';
+      face.addEventListener('click', event => {
+        event.stopPropagation();
+        ui['image-view'].src = url;
+        ui['image-view'].alt = `${name || ''} 프로필 사진`;
+        ui['image-viewer'].hidden = false;
+      });
+      face.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); face.click(); }
+      });
+    } else face.setAttribute('aria-hidden', 'true');
     if (url && AVATAR.test(url)) face.style.backgroundImage = `url("${url}")`;   // img 대신 배경 - 정규식으로 이미지 data URL 만
     else face.textContent = Array.from(name || '?')[0];
     if (url) face.style.backgroundSize = 'cover';
@@ -435,6 +451,7 @@
     finally { loadingImages.delete(id); }
   }
 
+  /* (원본, 2026-12-15 송찬영 [AI]) 사진 축소 전에 잠그지 않아 Enter와 겹침. 아래 send로 통합.
   async function sendImage(file) {
     if (!session || sending) return;
     let url;
@@ -457,11 +474,14 @@
     }
   }
 
+  */
+
   ui['image-button'].addEventListener('click', () => ui['image-input'].click());
   ui['image-input'].addEventListener('change', () => {
     const file = ui['image-input'].files && ui['image-input'].files[0];
     ui['image-input'].value = '';
-    if (file) return sendImage(file);
+    // (원본, 2026-12-15 송찬영 [AI]) if (file) return sendImage(file);
+    if (file) return send(file);
   });
   // 2026-12-15 송찬영 [AI] 사진 붙여넣기(Ctrl+V) - 클립보드에 사진이 있을 때만, 글자 붙여넣기는 그대로
   document.addEventListener('paste', event => {
@@ -488,6 +508,7 @@
   }
   document.getElementById('paste-clear').addEventListener('click', () => { setPasted(null); ui['message-input'].focus(); });
 
+  /* (원본, 2026-12-15 송찬영 [AI]) 사진과 글자 사이 잠금이 풀리는 전송 경로
   async function send() {
     if (!session || sending || !visible() || composing) return;
     if (pastedImage) {   // 2026-12-15 송찬영 [AI] 사진 먼저, 글자 있으면 이어서
@@ -521,6 +542,49 @@
     }
   }
 
+  */
+
+  // 2026-12-15 송찬영 [AI] 축소 시작부터 응답까지 잠금. 사진·글자를 한 요청으로 보내고 실패 시 같은 clientId 재사용.
+  async function send(selectedFile) {
+    if (!session || sending || !visible() || composing) return;
+    const body = ui['message-input'].value;
+    const file = selectedFile || pastedImage;
+    if ((!body.trim() && !file) || length(body) > 1000) {
+      status('메시지는 공백을 제외한 내용을 포함해 1,000자 이내로 입력해 주세요.');
+      return;
+    }
+    const current = generation;
+    sending = true; controls(); status(file ? '사진 보내는 중…' : '');
+    try {
+      let image;
+      if (file) {
+        try { image = await resize(file, 800, false, 0.8); }
+        catch (_) { if (current === generation) status('이 사진은 보낼 수 없습니다. 다른 사진을 골라 주세요.'); return; }
+        if (current !== generation) return;
+        if (!IMAGE.test(image) || image.length > 300000) { status('사진이 너무 큽니다. 다른 사진을 골라 주세요.'); return; }
+      }
+      if (!pending || pending.body !== body || pending.image !== image) pending = { body, clientId: clientId(), ...(image ? { image } : {}) };
+      const attempt = pending;
+      const data = await request(`/api/chat/rooms/${encodeURIComponent(session.roomId)}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.sessionToken}` }, body: JSON.stringify(attempt) }, current);
+      if (!data || current !== generation) return;
+      if (!validMessage(data.message)) throw new Error('Invalid sent message');
+      if (image) images.set(data.message.id, image);
+      messages.set(data.message.id, data.message);
+      if (ui['message-input'].value === body) ui['message-input'].value = '';
+      if (pastedImage === file) setPasted(null);
+      if (pending === attempt) pending = null;
+      render(true);
+      status('');
+    } catch (error) {
+      if (current === generation) {
+        if (selectedFile && !pastedImage) setPasted(selectedFile);
+        failure(error, 'send');
+      }
+    } finally {
+      if (current === generation) { sending = false; controls(); }
+    }
+  }
+
   ui['message-form'].addEventListener('submit', event => { event.preventDefault(); return send(); });
   ui['message-input'].addEventListener('input', controls);
   ui['message-input'].addEventListener('compositionstart', () => { composing = true; });
@@ -528,6 +592,7 @@
   ui['message-input'].addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229 && !composing) {
       event.preventDefault();
+      if (event.repeat) return;
       return send();
     }
   });
