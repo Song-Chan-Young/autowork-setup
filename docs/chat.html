@@ -24,6 +24,8 @@
     .room-edit{display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:4px 6px;text-align:left;border-radius:10px}.room-edit:hover{background:#f1f4f9}
     .room-edit #room-title{display:block;font-size:18px;font-weight:700;overflow-wrap:anywhere}.room-edit #member-label{display:block}
     .join-actions{display:flex;gap:8px}.join-actions button{flex:1}
+    .chat-image{display:block;max-width:min(260px,100%);max-height:260px;border-radius:9px;margin-top:6px;cursor:zoom-in;background:#e9edf3}.image-wait{font-size:13px;color:var(--muted);margin-top:4px}
+    #image-viewer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#image-view{max-width:96vw;max-height:94vh;border-radius:6px}
     @media(max-width:480px){main{padding:8px;gap:5px}.card{padding:17px}.room-header{padding:10px}#messages{padding:10px}.message{max-width:94%}#message-form{padding-left:9px;padding-right:9px}.composer{gap:6px}.composer button{padding:10px 12px}.input-help .keyboard-hint{font-size:11px}}
     @media(max-height:450px){main{padding-top:5px;padding-bottom:5px}.room-header{padding-top:6px;padding-bottom:6px}textarea{min-height:48px}.input-help .keyboard-hint{display:none}}
   </style>
@@ -60,17 +62,21 @@
       <form id="message-form">
         <div class="composer">
           <label for="message-input">메시지<textarea id="message-input" name="body" rows="2" aria-describedby="message-help counter" placeholder="메시지를 입력하세요"></textarea></label>
+          <!-- 2026-12-15 11:30 송찬영 [AI] 사진 보내기(긴 변 800px 로 줄임) -->
+          <button id="image-button" type="button" aria-label="사진 보내기">사진</button><input type="file" id="image-input" accept="image/*" hidden>
           <button id="send-button" type="submit">전송</button>
         </div>
         <div class="input-help" id="message-help"><span class="keyboard-hint">Enter 전송 · Shift+Enter 줄바꿈</span><span id="counter">0 / 1,000</span></div>
       </form>
     </section>
     <p id="status" role="status" aria-live="polite"></p>
+    <!-- 2026-12-15 11:30 송찬영 [AI] 사진 크게 보기(누르면 닫힘) -->
+    <div id="image-viewer" hidden role="dialog" aria-label="사진 크게 보기"><img id="image-view" alt="보낸 사진"></div>
     <p id="storage-status" role="status"></p>
   </main>
   <script src="share-config.js"></script>
   <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js"></script> -->
-  <script src="chat.js?v=20261215-4"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
+  <script src="chat.js?v=20261215-5"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
 
 </body>
 </html>
