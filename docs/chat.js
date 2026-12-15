@@ -112,11 +112,12 @@
       const line = document.createElement('li');
       line.className = `row${mineRow ? ' mine' : ''}`;
       // (원본, 2026-12-15 송찬영 [AI]) if (!mineRow) line.appendChild(avatarEl(avatars.get(item.memberId), item.name));
-      if (!mineRow) line.appendChild(avatarEl(avatars.get(item.memberId), item.name));
+      // (원본, 2026-12-15 송찬영 [AI]) 내 메시지는 말풍선 뒤(오른쪽)에 내 사진
+      // 2026-12-15 10:57 송찬영 [AI] 사진은 늘 말풍선 왼쪽(내 메시지도)
+      line.appendChild(avatarEl(mineRow ? (myAvatar || avatars.get(item.memberId)) : avatars.get(item.memberId), item.name));
       const row = document.createElement('div');
       row.className = `message${mineRow ? ' mine' : ''}`;
       line.appendChild(row);
-      if (mineRow) line.appendChild(avatarEl(myAvatar || avatars.get(item.memberId), item.name));   // 2026-12-15 10:52 송찬영 [AI] 내 메시지도 오른쪽에 내 사진
       const meta = document.createElement('div'); meta.className = 'message-meta';
       const author = document.createElement('span'); author.className = 'message-author'; author.textContent = item.name;
       meta.appendChild(author);
