@@ -1,0 +1,99 @@
+/* 2026-12-15 송찬영 [AI] 첨부한 옛 메신저 화면을 기준으로 한 민트색 대화창. 원래 화면 CSS 보존. */
+:root{--bg:#dce9e5;--ink:#233a39;--muted:#6c8581;--line:#a8c0ba;--blue:#edf6f2}
+html{background:#dce9e5}
+body{font-family:"돋움",Dotum,"굴림",Gulim,Tahoma,sans-serif;background:linear-gradient(135deg,#dcebe6,#c8ded8);font-size:13px}
+main{padding:7px;gap:4px;min-height:0}
+button{border-radius:2px;border:1px solid #8eaaa6;box-shadow:inset 1px 1px #fff,inset -1px -1px #c0d4ce;background:linear-gradient(#fff,#e4efeb);color:#315957}
+button:active:not(:disabled){box-shadow:inset 1px 1px #abc0ba;background:#dceae4}
+button:focus-visible{outline:2px solid #30838b;outline-offset:-3px}
+#chat-view{display:grid;grid-template-columns:minmax(0,1fr)136px;grid-template-rows:28px 27px auto minmax(80px,1fr) auto 24px;gap:0;border:2px solid #6b9b96;border-radius:5px;background:#d5e6e0;box-shadow:inset 0 0 0 1px #f5fffb,0 2px 5px #537c7133}
+.buddy-titlebar{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:7px;min-width:0;padding:0 5px 0 8px;color:#fff;background:linear-gradient(#71b6c7 0%,#388fa6 48%,#24768f 52%,#4d9db0 100%);border-bottom:1px solid #417e88;font-weight:bold;text-shadow:1px 1px #30677d;letter-spacing:.3px}
+.buddy-logo{width:19px;height:19px;display:grid;place-items:center;border:1px solid #e9f9d7;border-radius:50%;color:#2a7372;background:linear-gradient(#f8ffd8,#b6db7e);text-shadow:none;font-size:16px}
+#buddy-title{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#buddy-close{width:21px;min-height:21px;height:21px;padding:0;font:bold 19px/17px Tahoma,sans-serif;color:#fff;background:linear-gradient(#e9a69b,#ba665c);border-color:#f3d4c9;box-shadow:inset 1px 1px #fff7,1px 1px #286977;text-shadow:1px 1px #8c5145}
+.buddy-menu{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:2px;padding:0 5px;background:#eeeede;border-bottom:1px solid #9eada1;min-width:0}
+.buddy-menu button{min-height:24px;padding:2px 7px;border:1px solid transparent;background:none;box-shadow:none;font-size:12px;color:#344b40}
+.buddy-menu button:hover{border-color:#a4b9aa;background:#f9fff2}
+.buddy-menu-note{margin-left:auto;font-size:11px;white-space:nowrap;overflow:hidden;color:#718578;padding-right:3px}
+.room-header{grid-column:1/-1;grid-row:3;min-width:0;min-height:43px;gap:8px;padding:4px 7px;margin:4px 4px 5px;border:1px solid #97b5ae;border-radius:3px;background:linear-gradient(#fff,#edf7f1);box-shadow:inset 1px 1px #fff}
+.room-edit{min-height:31px;padding:2px 3px;gap:7px;box-shadow:none;overflow:hidden}
+.room-edit:hover{background:#dceee7}
+.room-edit #my-face{width:25px;height:25px;border:1px solid #94b2a3;background:#e2efd9;border-radius:4px}
+#my-face>.avatar{width:23px;height:23px;border-radius:3px;font-size:12px}
+.room-heading{flex:1;min-width:0;overflow:hidden}
+.room-edit #room-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.room-edit #member-label{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;color:#729189}
+#leave-button{min-height:30px;padding:3px 9px;font-size:12px;background:linear-gradient(#fff,#eaf3ee)}
+.history{grid-column:1;grid-row:4;margin:0 0 0 5px;border:1px solid #9db7b0;border-bottom:0;background:white;min-height:0;box-shadow:inset 1px 1px #cadbd3}
+#messages{display:flex;flex-direction:column;gap:8px;padding:14px 10px 10px;scrollbar-width:thin;scrollbar-color:#a9c8c2 #eff7f3}
+#messages>.row:first-child{margin-top:auto}
+.row{gap:6px;margin:0;flex-shrink:0;min-width:0}
+.row>.avatar{width:21px;height:21px;font-size:11px;border-radius:3px;background-color:#c5dcd0;margin-top:1px}
+.row .message,.row .message.mine{max-width:calc(100% - 27px);width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;min-width:0}
+.message-meta{gap:5px;line-height:1.4;font-size:11px}
+.message-author{font-size:12px;font-weight:normal;color:#4b6560}
+.message.mine .message-author{color:#856454}
+.message time{font-size:10px;color:#a2afaa}
+.message-body{font-size:14px;color:#27453e;line-height:1.55;margin:1px 0 0;padding-left:8px;white-space:pre-wrap;word-break:break-word}
+.message.mine .message-body{color:#854c47}
+#empty-state{top:40%;font-size:12px;color:#95aaa0;line-height:1.8}
+#message-form{grid-column:1;grid-row:5;position:relative;min-width:0;margin:0 0 5px 5px;padding:0 5px 6px;border:1px solid #9db7b0;background:linear-gradient(#dcece6,#edf7f2);box-shadow:inset 1px 1px #fff}
+.buddy-tools{height:35px;display:flex;align-items:center;gap:8px;padding-left:2px;border-bottom:1px solid #adc6bc;margin-bottom:5px;color:#547b6d}
+.buddy-type{display:grid;place-items:center;width:20px;height:26px;font:bold 20px Georgia,serif;color:#418aa0;text-shadow:1px 1px white;text-decoration:underline;cursor:text}
+.buddy-smile{font:25px/1 Arial,sans-serif;color:#649647;text-shadow:1px 1px #fff}
+.buddy-tool-caption{font-size:11px;margin-left:35px;letter-spacing:.5px;color:#779387}
+#image-button{position:absolute;left:63px;top:4px;width:30px;height:27px;min-height:27px;padding:2px 4px!important;margin:0;border-color:#a1bcb0;background:linear-gradient(#fafff3,#d6e6b9);color:#5b8e67}
+#image-button svg{width:18px;height:18px}
+.composer{display:grid;grid-template-columns:minmax(0,1fr)72px;gap:6px;align-items:stretch;min-width:0}
+.composer label{font-size:0;min-width:0;display:block}
+.composer textarea{font-family:"돋움",Dotum,sans-serif;font-size:16px!important;font-weight:normal;min-height:78px;height:78px;max-height:130px;margin:0;border:1px solid #a2b8b1;border-radius:0;padding:7px;resize:vertical;background:#fff;box-shadow:inset 1px 1px #e3ebe5;line-height:1.5}
+.composer textarea::placeholder{font-size:13px;color:#a2b3a9}
+#send-button{align-self:stretch;min-width:0;min-height:66px;margin:0;font-size:12px;padding:8px 5px;font-weight:normal;background:linear-gradient(#fff,#e4f0eb);color:#4b786e}
+.input-help{font-size:10px;margin:4px 1px 0;gap:4px;color:#78978c}
+.input-help .keyboard-hint{font-size:10px}
+#counter{font-size:10px}
+#paste-preview{max-width:100%;margin-top:5px!important}
+#paste-image{max-height:70px!important}
+.buddy-sidebar{grid-column:2;grid-row:4/6;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto;padding:0 5px 5px 6px;scrollbar-width:thin}
+.buddy-card{display:flex;flex:1;min-height:98px;flex-direction:column;padding:4px;border:1px solid #9ebbb1;background:#f5fbf7;box-shadow:inset 1px 1px white}
+.buddy-portrait{flex:1;min-height:60px;display:flex;background:white;border:1px solid #bdd1c6;overflow:hidden}
+.buddy-portrait .avatar{width:100%;height:100%;min-height:72px;flex:1;border-radius:0;background-color:#fff;background-position:center;background-repeat:no-repeat;background-size:contain!important}
+.buddy-portrait .avatar:not([role=button]){background-image:url("chat-buddy.svg");color:transparent}
+.buddy-card p{font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.7;padding-top:2px;color:#527363}
+.buddy-roster{flex:0 1 auto;max-height:140px;min-height:41px;overflow:auto;border:1px solid #a8c0b3;background:#edf6ee}
+.buddy-roster h2{position:sticky;top:0;margin:0;padding:4px;background:#c9e3d8;font-size:11px;text-align:center;font-weight:normal;color:#4c7566;border-bottom:1px solid #b0cdbd}
+.buddy-person{display:flex;gap:3px;align-items:center;padding:2px 3px;min-width:0}
+.buddy-person>.avatar{width:19px;height:21px;min-width:19px;font-size:10px;border-radius:2px;background:#c5dcca}
+.buddy-person button{flex:1;min-width:0;min-height:25px;padding:2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:none;box-shadow:none;border-radius:0;font-size:11px;text-align:left}
+.buddy-person button[aria-pressed=true]{background:#d1e7d8;color:#235343}
+.buddy-bottom{grid-column:1/-1;grid-row:6;display:flex;align-items:center;gap:5px;min-width:0;border-top:1px solid #adc5b8;background:linear-gradient(#f3fbf4,#d4e7da);padding:2px 7px;color:#739287;font-size:11px}
+.buddy-bottom>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#join-view{border-radius:3px;border:2px solid #7da69b;background:#f7fbf5;box-shadow:inset 1px 1px #fff}
+#join-form input{border-radius:1px;font-size:16px}
+.photo-pick{flex-wrap:wrap;font-size:12px;gap:6px}
+#status,#storage-status{font-size:12px;padding:0 3px}
+.chat-image{border-radius:2px;max-width:min(220px,100%)}
+@media(max-width:480px){
+ main{padding:4px;gap:2px}#chat-view{grid-template-columns:minmax(0,1fr)95px;grid-template-rows:27px 29px auto minmax(55px,1fr) auto 23px}
+ .buddy-menu button{padding:2px 6px;min-height:28px}.buddy-menu-note{display:none}.room-header{padding:3px 5px;margin:3px 3px 4px;min-height:42px}.room-edit #room-title{font-size:12px}
+ #messages{padding:9px 6px;gap:8px}.row>.avatar{width:18px;height:18px}.row .message,.row .message.mine{max-width:calc(100% - 24px)}.message-body{font-size:13px;padding-left:3px}.message-meta time{display:none}
+ .history,#message-form{margin-left:3px}#message-form{padding:0 4px 5px}.composer{grid-template-columns:minmax(0,1fr)58px;gap:4px}.composer textarea{padding:5px;height:76px;min-height:76px}.composer textarea::placeholder{font-size:12px}#send-button{font-size:12px;padding:6px 2px}
+ .buddy-sidebar{padding:0 3px 5px 4px;gap:5px}.buddy-card{padding:3px;min-height:86px}.buddy-roster h2{font-size:10px;padding:4px 1px}.buddy-person{padding:2px;gap:2px}.buddy-person>.avatar{width:16px;min-width:16px;height:18px}.buddy-person button{font-size:10px;min-height:29px}
+ .buddy-tool-caption{font-size:10px}.input-help .keyboard-hint{font-size:9px}.buddy-bottom{font-size:10px}.photo-pick{gap:5px}
+}
+@media(max-width:350px){#chat-view{grid-template-columns:minmax(0,1fr)81px}.buddy-person>.avatar{display:none}.buddy-person button{font-size:11px}.buddy-tool-caption{letter-spacing:0}.input-help .keyboard-hint{display:none}}
+/* (원본, 2026-12-15 송찬영 [AI]) 낮은 iframe에서 입력·상태줄 높이가 화면을 넘던 배치
+@media(max-height:450px){
+ #chat-view{grid-template-rows:25px 0 auto minmax(35px,1fr) auto 21px}.buddy-menu{display:none}.room-header{min-height:35px;margin-bottom:3px;padding:1px 4px}.room-edit #member-label{display:none}
+ .history{min-height:0}.buddy-tools{height:29px}.composer textarea{height:52px;min-height:52px}#send-button{min-height:52px}#image-button{top:1px}.input-help{margin-top:2px}.buddy-sidebar{gap:3px}.buddy-card{min-height:60px}.buddy-portrait{min-height:38px}.buddy-portrait .avatar{min-height:38px}.buddy-roster{max-height:75px}
+}
+*/
+@media(max-height:450px){
+ main{padding:3px;gap:0}#chat-view{grid-template-rows:24px 0 auto minmax(24px,1fr) auto 18px}.buddy-menu{display:none}
+ .room-header{min-height:30px;margin:2px 3px 3px;padding:1px 3px}.room-edit{min-height:26px}.room-edit #member-label{display:none}#leave-button{min-height:26px;padding:2px 7px}
+ .history{min-height:0}#message-form{padding-bottom:3px;margin-bottom:3px}.buddy-tools{height:25px;margin-bottom:3px}
+ .composer textarea{height:44px;min-height:44px}#send-button{min-height:44px}#image-button{top:0;height:25px;min-height:25px}.input-help{display:none}
+ .buddy-sidebar{gap:3px;padding-bottom:3px}.buddy-card{min-height:47px;padding:2px}.buddy-card p{font-size:10px;line-height:1.3;padding-top:1px}
+ .buddy-portrait{min-height:26px}.buddy-portrait .avatar{min-height:26px}.buddy-roster{min-height:30px;max-height:65px}.buddy-roster h2{padding:2px 1px}
+ .buddy-bottom{font-size:10px;padding:1px 5px}
+}

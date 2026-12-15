@@ -4,6 +4,9 @@
   const ui = Object.fromEntries(['join-view', 'join-form', 'server-name', 'member-name', 'join-button', 'chat-view', 'room-title', 'member-label', 'leave-button', 'messages', 'empty-state', 'message-form', 'message-input', 'send-button', 'counter', 'status', 'storage-status',
     'photo-preview', 'photo-button', 'photo-clear', 'photo-input', 'room-edit', 'my-face', 'join-cancel',
     'image-button', 'image-input', 'image-viewer', 'image-view'].map(id => [id, byId(id)]));   // 2026-12-15 송찬영 [AI] 사진 보내기   // 2026-12-15 송찬영 [AI] 프로필 사진
+  // 2026-12-15 송찬영 [AI] 옛 메신저 창틀·오른쪽 프로필. 참여자는 실제 읽은 대화 기준.
+  for (const id of ['buddy-title', 'buddy-close', 'buddy-room', 'buddy-photo', 'buddy-profile', 'partner-face', 'partner-name', 'self-face', 'self-name', 'buddy-people', 'buddy-last']) ui[id] = byId(id);
+  let selectedPerson = null;
   // 2026-12-15 10:30 송찬영 [AI] 프로필 사진 - 64px JPEG 로 줄여 이 브라우저에 기억하고 입장할 때마다 서버에 올림
   const AVATAR_KEY = 'autowork-chat-avatar-v1';
   const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -73,7 +76,9 @@
     ui['join-button'].textContent = joining ? '입장 중…' : '입장';
     ui['send-button'].disabled = sending || !session || !visible();
     ui['image-button'].disabled = ui['send-button'].disabled;   // 2026-12-15 송찬영 [AI]
-    ui['send-button'].textContent = sending ? '전송 중…' : '전송';
+    // (원본, 2026-12-15 송찬영 [AI]) ui['send-button'].textContent = sending ? '전송 중…' : '전송';
+    ui['send-button'].textContent = sending ? '전송 중…' : '보내기';
+    ui['buddy-photo'].disabled = ui['send-button'].disabled;
     ui.counter.textContent = `${length(ui['message-input'].value).toLocaleString('ko-KR')} / 1,000`;
   }
 
@@ -156,6 +161,35 @@
     if (items.length) toApp({ type: 'autowork-chat-seen', lastId: items[items.length - 1].id });   // 2026-12-15 송찬영 [AI]
     ui['empty-state'].hidden = items.length > 0;
     if (atBottom) list.scrollTop = list.scrollHeight;
+    renderProfiles();
+  }
+
+  function renderProfiles() {
+    if (!session) return;
+    const people = new Map([[session.memberId, session.memberName]]);
+    let latest = null;
+    for (const item of messages.values()) { people.set(item.memberId, item.name); latest = item; }
+    if (!selectedPerson || !people.has(selectedPerson)) selectedPerson = [...people.keys()].find(id => id !== session.memberId) || null;
+    const partner = selectedPerson ? people.get(selectedPerson) : '대화 상대';
+    const partnerPhoto = selectedPerson === session.memberId ? myAvatar || avatars.get(selectedPerson) : avatars.get(selectedPerson);
+    ui['partner-face'].replaceChildren(avatarEl(partnerPhoto, partner));
+    ui['partner-name'].textContent = partner;
+    ui['self-face'].replaceChildren(avatarEl(myAvatar || avatars.get(session.memberId), session.memberName));
+    ui['self-name'].textContent = session.memberName;
+    const rows = [];
+    for (const [id, name] of people) {
+      const row = document.createElement('div'); row.className = 'buddy-person';
+      row.appendChild(avatarEl(id === session.memberId ? myAvatar || avatars.get(id) : avatars.get(id), name));
+      const button = document.createElement('button'); button.type = 'button';
+      button.textContent = name + (id === session.memberId ? ' (나)' : '');
+      button.setAttribute('aria-pressed', String(id === selectedPerson));
+      button.title = name;
+      button.addEventListener('click', () => { selectedPerson = id; renderProfiles(); });
+      row.appendChild(button); rows.push(row);
+    }
+    ui['buddy-people'].replaceChildren(...rows);
+    ui['buddy-title'].textContent = `${session.serverName} - 대화 중`;
+    ui['buddy-last'].textContent = latest ? `최근 대화 시각 : ${new Date(latest.createdAt).toLocaleTimeString('ko-KR')}` : '대화를 기다리고 있어요.';
   }
 
   function validMessage(item) {
@@ -239,6 +273,7 @@
 
   function enter(value) {
     session = value;
+    selectedPerson = null;
     remember(value);   // 2026-12-15 11:30 송찬영 [AI] 서버별 나
     // (원본, 2026-12-15 송찬영 [AI]) toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, token: value.sessionToken } });
     toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, memberName: value.memberName, token: value.sessionToken } });   // 2026-12-15 송찬영 [AI] 닉네임도 - 내 것은 알림 안 함
@@ -256,6 +291,7 @@
     ui['join-cancel'].hidden = true;   // 2026-12-15 송찬영 [AI]
     ui['chat-view'].hidden = false;
     ui['my-face'].replaceChildren(avatarEl(myAvatar, session.memberName));   // 2026-12-15 송찬영 [AI] 위쪽 내 프로필
+    renderProfiles();
     controls();
     if (visible()) ui['message-input'].focus();
     if (myAvatar) uploadAvatar();   // 2026-12-15 송찬영 [AI] 다시 입장해도 사진 유지
@@ -352,6 +388,13 @@
     if (visible()) ui['server-name'].focus();
   });
   ui['join-cancel'].addEventListener('click', () => { if (session) enter(session); });
+  ui['buddy-room'].addEventListener('click', () => ui['room-edit'].click());
+  ui['buddy-profile'].addEventListener('click', () => ui['room-edit'].click());
+  ui['buddy-photo'].addEventListener('click', () => ui['image-input'].click());
+  ui['buddy-close'].addEventListener('click', () => {
+    if (window.parent !== window) window.parent.postMessage({ type: 'autowork-chat-close' }, '*');
+    else ui['leave-button'].click();
+  });
   ui['photo-clear'].addEventListener('click', () => setAvatar(''));
   ui['photo-input'].addEventListener('change', async () => {
     const file = ui['photo-input'].files && ui['photo-input'].files[0];

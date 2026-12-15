@@ -33,6 +33,7 @@
     @media(max-width:480px){main{padding:8px;gap:5px}.card{padding:17px}.room-header{padding:10px}#messages{padding:10px}.message{max-width:94%}#message-form{padding-left:9px;padding-right:9px}.composer{gap:6px}.composer button{padding:10px 12px}.input-help .keyboard-hint{font-size:11px}}
     @media(max-height:450px){main{padding-top:5px;padding-bottom:5px}.room-header{padding-top:6px;padding-bottom:6px}textarea{min-height:48px}.input-help .keyboard-hint{display:none}}
   </style>
+  <link rel="stylesheet" href="chat-retro.css?v=20261215-1">
 </head>
 <body>
   <main>
@@ -52,6 +53,8 @@
       <p class="notice retention" id="join-help">서버 이름 60자 · 닉네임 30자. 30일이 지난 메시지와 30일 동안 활동 없는 참여 정보는 정리됩니다. 참여 정보는 이 브라우저에 기억합니다.</p>
     </section>
     <section id="chat-view" aria-labelledby="room-title" hidden>
+      <div class="buddy-titlebar"><span class="buddy-logo" aria-hidden="true">☏</span><span id="buddy-title">서버 채팅 - 대화 중</span><button type="button" id="buddy-close" aria-label="채팅 닫기">×</button></div>
+      <nav class="buddy-menu" aria-label="대화 메뉴"><button type="button" id="buddy-room">대화방(C)</button><button type="button" id="buddy-photo">사진(P)</button><button type="button" id="buddy-profile">프로필(M)</button><span class="buddy-menu-note">함께 나누는 이야기</span></nav>
       <header class="room-header">
         <!-- (원본, 2026-12-15 송찬영 [AI]) <div class="room-heading"><h1 id="room-title"></h1><p id="member-label"></p></div> -->
         <!-- 2026-12-15 10:35 송찬영 [AI] 서버 이름·프로필을 누르면 바꾸는 화면 -->
@@ -65,6 +68,7 @@
         <p id="empty-state">아직 메시지가 없습니다. 첫 대화를 시작해 보세요.</p>
       </div>
       <form id="message-form">
+        <div class="buddy-tools"><label for="message-input" class="buddy-type" title="대화 입력">T</label><span class="buddy-smile" aria-hidden="true">☺</span><span class="buddy-tool-caption">대화 입력</span></div>
         <!-- 2026-12-15 송찬영 [AI] 붙여넣은 사진 - 입력칸 위에 두었다가 Enter·전송 때 보냄 -->
         <div id="paste-preview" hidden style="position:relative;width:fit-content;margin:0 0 8px"><img id="paste-image" alt="붙여넣은 사진" style="display:block;max-width:120px;max-height:120px;border-radius:8px;border:1px solid var(--line)"><button type="button" id="paste-clear" aria-label="붙여넣은 사진 빼기" style="position:absolute;top:-8px;right:-8px;min-height:0;width:24px;height:24px;padding:0;border-radius:50%;line-height:1">×</button></div>
         <div class="composer">
@@ -77,6 +81,12 @@
         </div>
         <div class="input-help" id="message-help"><span class="keyboard-hint">Enter 전송 · Shift+Enter 줄바꿈</span><span id="counter">0 / 1,000</span></div>
       </form>
+      <aside class="buddy-sidebar" aria-label="대화 프로필">
+        <section class="buddy-card"><div class="buddy-portrait" id="partner-face"></div><p id="partner-name">대화 상대</p></section>
+        <section class="buddy-roster"><h2>대화한 사람</h2><div id="buddy-people"></div></section>
+        <section class="buddy-card"><div class="buddy-portrait" id="self-face"></div><p id="self-name">내 프로필</p></section>
+      </aside>
+      <div class="buddy-bottom"><span aria-hidden="true">◷</span><span id="buddy-last">대화를 기다리고 있어요.</span></div>
     </section>
     <p id="status" role="status" aria-live="polite"></p>
     <!-- 2026-12-15 11:30 송찬영 [AI] 사진 크게 보기(누르면 닫힘) -->
@@ -86,7 +96,8 @@
   <script src="share-config.js"></script>
   <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js"></script> -->
   <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js?v=20261215-9"></script> -->
-  <script src="chat.js?v=20261215-10"></script>
+  <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js?v=20261215-10"></script> -->
+  <script src="chat.js?v=20261215-11"></script>
 
 </body>
 </html>
