@@ -60,6 +60,8 @@
         <p id="empty-state">아직 메시지가 없습니다. 첫 대화를 시작해 보세요.</p>
       </div>
       <form id="message-form">
+        <!-- 2026-12-15 송찬영 [AI] 붙여넣은 사진 - 입력칸 위에 두었다가 Enter·전송 때 보냄 -->
+        <div id="paste-preview" hidden style="position:relative;width:fit-content;margin:0 0 8px"><img id="paste-image" alt="붙여넣은 사진" style="display:block;max-width:120px;max-height:120px;border-radius:8px;border:1px solid var(--line)"><button type="button" id="paste-clear" aria-label="붙여넣은 사진 빼기" style="position:absolute;top:-8px;right:-8px;min-height:0;width:24px;height:24px;padding:0;border-radius:50%;line-height:1">×</button></div>
         <div class="composer">
           <label for="message-input">메시지<textarea id="message-input" name="body" rows="2" aria-describedby="message-help counter" placeholder="메시지를 입력하세요"></textarea></label>
           <!-- 2026-12-15 11:30 송찬영 [AI] 사진 보내기(긴 변 800px 로 줄임) -->
@@ -78,7 +80,7 @@
   </main>
   <script src="share-config.js"></script>
   <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js"></script> -->
-  <script src="chat.js?v=20261215-7"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
+  <script src="chat.js?v=20261215-9"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
 
 </body>
 </html>
