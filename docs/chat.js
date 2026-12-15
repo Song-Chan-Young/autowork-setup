@@ -1,7 +1,15 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const ui = Object.fromEntries(['join-view', 'join-form', 'server-name', 'member-name', 'join-button', 'chat-view', 'room-title', 'member-label', 'leave-button', 'messages', 'empty-state', 'message-form', 'message-input', 'send-button', 'counter', 'status', 'storage-status'].map(id => [id, byId(id)]));
+  const ui = Object.fromEntries(['join-view', 'join-form', 'server-name', 'member-name', 'join-button', 'chat-view', 'room-title', 'member-label', 'leave-button', 'messages', 'empty-state', 'message-form', 'message-input', 'send-button', 'counter', 'status', 'storage-status',
+    'photo-preview', 'photo-button', 'photo-clear', 'photo-input', 'room-edit', 'my-face', 'join-cancel'].map(id => [id, byId(id)]));   // 2026-12-15 송찬영 [AI] 프로필 사진
+  // 2026-12-15 10:30 송찬영 [AI] 프로필 사진 - 64px JPEG 로 줄여 이 브라우저에 기억하고 입장할 때마다 서버에 올림
+  const AVATAR_KEY = 'autowork-chat-avatar-v1';
+  const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+  const avatars = new Map();
+  let myAvatar = '';
+  try { myAvatar = localStorage.getItem(AVATAR_KEY) || ''; } catch (_) { /* 저장소 막힘 - 사진 기억 못 함 */ }
+  if (!AVATAR.test(myAvatar)) myAvatar = '';
   const SESSION_KEY = 'autowork-chat-session-v1';
   const length = value => Array.from(value).length;
   const normalize = value => value.normalize('NFC').trim();
@@ -97,8 +105,16 @@
     messages.clear();
     const rows = items.map(item => {
       messages.set(item.id, item);
-      const row = document.createElement('li');
-      row.className = `message${item.memberId === session.memberId ? ' mine' : ''}`;
+      // (원본, 2026-12-15 송찬영 [AI]) const row = document.createElement('li');
+      // (원본, 2026-12-15 송찬영 [AI]) row.className = `message${item.memberId === session.memberId ? ' mine' : ''}`;
+      // 2026-12-15 10:30 송찬영 [AI] 줄(li.row) = 남이면 프로필 사진 + 말풍선(div.message)
+      const mineRow = item.memberId === session.memberId;
+      const line = document.createElement('li');
+      line.className = `row${mineRow ? ' mine' : ''}`;
+      if (!mineRow) line.appendChild(avatarEl(avatars.get(item.memberId), item.name));
+      const row = document.createElement('div');
+      row.className = `message${mineRow ? ' mine' : ''}`;
+      line.appendChild(row);
       const meta = document.createElement('div'); meta.className = 'message-meta';
       const author = document.createElement('span'); author.className = 'message-author'; author.textContent = item.name;
       meta.appendChild(author);
@@ -111,7 +127,8 @@
       meta.appendChild(time);
       const body = document.createElement('p'); body.className = 'message-body'; body.textContent = item.body;
       row.append(meta, body);
-      return row;
+      // (원본, 2026-12-15 송찬영 [AI]) return row;
+      return line;
     });
     list.replaceChildren(...rows);
     if (items.length) toApp({ type: 'autowork-chat-seen', lastId: items[items.length - 1].id });   // 2026-12-15 송찬영 [AI]
@@ -174,6 +191,11 @@
         const ordered = data.messages.slice().sort((a, b) => a.id - b.id);
         if (ordered.some(item => previous !== null && item.id <= previous)) throw new Error('Invalid message cursor');
         for (const item of ordered) messages.set(item.id, item);
+        let newFace = false;   // 2026-12-15 송찬영 [AI] 프로필 사진(서버가 준 것도 이미지 data URL 만)
+        if (data.avatars && typeof data.avatars === 'object') {
+          for (const [id, url] of Object.entries(data.avatars)) if (AVATAR.test(url) && avatars.get(id) !== url) { avatars.set(id, url); newFace = true; }
+        }
+        if (newFace && !ordered.length) render();
         // Only GET advances this cursor. A POST response can arrive before an
         // earlier message from another member and must not skip that message.
         cursor = ordered.length ? ordered[ordered.length - 1].id : (cursor ?? 0);
@@ -202,11 +224,99 @@
     ui['room-title'].textContent = session.serverName;
     ui['member-label'].textContent = `${session.memberName} · 최근 대화 100개`;
     ui['join-view'].hidden = true;
+    ui['join-cancel'].hidden = true;   // 2026-12-15 송찬영 [AI]
     ui['chat-view'].hidden = false;
+    ui['my-face'].replaceChildren(avatarEl(myAvatar, session.memberName));   // 2026-12-15 송찬영 [AI] 위쪽 내 프로필
     controls();
     if (visible()) ui['message-input'].focus();
+    if (myAvatar) uploadAvatar();   // 2026-12-15 송찬영 [AI] 다시 입장해도 사진 유지
     return poll();
   }
+
+  // 2026-12-15 10:30 송찬영 [AI] 프로필 사진 ---------------------------------------
+  function avatarEl(url, name) {
+    const face = document.createElement('span');
+    face.className = 'avatar';
+    face.setAttribute('aria-hidden', 'true');
+    if (url && AVATAR.test(url)) face.style.backgroundImage = `url("${url}")`;   // img 대신 배경 - 정규식으로 이미지 data URL 만
+    else face.textContent = Array.from(name || '?')[0];
+    if (url) face.style.backgroundSize = 'cover';
+    return face;
+  }
+
+  function showPreview() {
+    const face = avatarEl(myAvatar, ui['member-name'].value || '바보');
+    ui['photo-preview'].replaceChildren();
+    ui['photo-preview'].style.backgroundImage = face.style.backgroundImage || '';
+    ui['photo-preview'].style.backgroundSize = 'cover';
+    ui['photo-preview'].textContent = myAvatar ? '' : face.textContent;
+  }
+
+  async function uploadAvatar() {
+    if (!session) return;
+    const current = generation;
+    try {
+      await request(`/api/chat/rooms/${encodeURIComponent(session.roomId)}/avatar`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.sessionToken}` }, body: JSON.stringify({ avatar: myAvatar }) }, current);
+      if (current === generation) { if (myAvatar) avatars.set(session.memberId, myAvatar); else avatars.delete(session.memberId); }
+    } catch (error) {
+      if (current === generation) status('프로필 사진을 올리지 못했습니다. 다시 골라 주세요.');
+    }
+  }
+
+  function setAvatar(url) {
+    myAvatar = url;
+    try { if (url) localStorage.setItem(AVATAR_KEY, url); else localStorage.removeItem(AVATAR_KEY); } catch (_) { /* 기억 못 해도 이번 입장에는 씀 */ }
+    showPreview();
+    return uploadAvatar();
+  }
+
+  // 고른 사진을 가운데 정사각형으로 잘라 64px JPEG 로 줄임(약 3KB)
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const src = URL.createObjectURL(file);
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 64, 64);   // 투명 PNG 가 JPEG 에서 검게 되지 않게
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 64, 64);
+        URL.revokeObjectURL(src);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(src); reject(new Error('image')); };
+      img.src = src;
+    });
+  }
+
+  ui['photo-button'].addEventListener('click', () => ui['photo-input'].click());
+  // (원본, 2026-12-15 송찬영 [AI]) ui['room-photo'].addEventListener('click', () => ui['photo-input'].click());
+  // 2026-12-15 10:35 송찬영 [AI] 위쪽 서버 이름·프로필을 누르면 바꾸는 화면(대화는 잠시 멈춤, 취소하면 그대로 돌아감)
+  ui['room-edit'].addEventListener('click', () => {
+    if (!session) return;
+    stop();
+    ui['chat-view'].hidden = true;
+    ui['join-view'].hidden = false;
+    ui['join-cancel'].hidden = false;
+    showPreview();
+    if (visible()) ui['server-name'].focus();
+  });
+  ui['join-cancel'].addEventListener('click', () => { if (session) enter(session); });
+  ui['photo-clear'].addEventListener('click', () => setAvatar(''));
+  ui['photo-input'].addEventListener('change', async () => {
+    const file = ui['photo-input'].files && ui['photo-input'].files[0];
+    ui['photo-input'].value = '';
+    if (!file) return;
+    try {
+      const url = await shrink(file);
+      if (!AVATAR.test(url) || url.length > 12000) throw new Error('size');
+      await setAvatar(url);
+      status('');
+    } catch (_) { status('이 사진은 쓸 수 없습니다. 다른 사진을 골라 주세요.'); }
+  });
+  ui['member-name'].addEventListener('input', showPreview);
+  showPreview();
 
   ui['join-form'].addEventListener('submit', async event => {
     event.preventDefault();
@@ -217,6 +327,8 @@
       status('서버 이름은 1~60자, 닉네임은 1~30자로 입력해 주세요.');
       return;
     }
+    // 2026-12-15 10:35 송찬영 [AI] 바꾸는 화면에서 서버·닉네임이 그대로면(사진만 바꿈) 새로 입장 안 하고 돌아감
+    if (session && !ui['join-cancel'].hidden && serverName === session.serverName && name === session.memberName) return enter(session);
     stop();
     const current = generation;
     joining = true;
@@ -305,5 +417,7 @@
       if (validSession(value)) enter(value);
       else { storage('removeItem'); status('저장된 참여 정보를 읽지 못했습니다. 다시 입장해 주세요.'); }
     }
+    // 2026-12-15 10:35 송찬영 [AI] 처음이면 기본값(로비·바보)으로 바로 입장
+    else if (normalize(ui['server-name'].value) && normalize(ui['member-name'].value)) ui['join-form'].requestSubmit();
   }
 })();
