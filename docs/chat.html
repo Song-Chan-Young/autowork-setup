@@ -18,7 +18,7 @@
     /* 2026-12-15 10:30 송찬영 [AI] 창 전체를 채팅으로(가운데 720px 상자 없앰) · 프로필 사진 */
     main{max-width:none;padding:8px}
     .avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;object-fit:cover;background:#c9d3e3;color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
-    .row{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}.row .message{margin:0}.row.mine{justify-content:flex-end}
+    .row{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}.row .message{margin:0}/* (원본, 2026-12-15 송찬영 [AI]) .row.mine{justify-content:flex-end} - 2026-12-15 송찬영 [AI] 내 대화도 왼쪽 */
     .photo-pick{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.photo-pick input{display:none}.photo-pick .avatar{width:44px;height:44px}.photo-btn{min-height:36px;padding:6px 12px;font-size:14px;font-weight:400}
     .room-tools{display:flex;gap:8px;align-items:center}
     .room-edit{display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:4px 6px;text-align:left;border-radius:10px}.room-edit:hover{background:#f1f4f9}
@@ -63,7 +63,9 @@
         <div class="composer">
           <label for="message-input">메시지<textarea id="message-input" name="body" rows="2" aria-describedby="message-help counter" placeholder="메시지를 입력하세요"></textarea></label>
           <!-- 2026-12-15 11:30 송찬영 [AI] 사진 보내기(긴 변 800px 로 줄임) -->
-          <button id="image-button" type="button" aria-label="사진 보내기">사진</button><input type="file" id="image-input" accept="image/*" hidden>
+          <!-- (원본, 2026-12-15 송찬영 [AI]) <button id="image-button" type="button" aria-label="사진 보내기">사진</button> -->
+          <!-- 2026-12-15 송찬영 [AI] 클립 아이콘 · 붙여넣기(Ctrl+V)로도 사진 보냄 -->
+          <button id="image-button" type="button" aria-label="사진 보내기" title="사진 보내기 (Ctrl+V 로 붙여넣어도 됨)" style="padding:6px 9px;line-height:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button><input type="file" id="image-input" accept="image/*" hidden>
           <button id="send-button" type="submit">전송</button>
         </div>
         <div class="input-help" id="message-help"><span class="keyboard-hint">Enter 전송 · Shift+Enter 줄바꿈</span><span id="counter">0 / 1,000</span></div>
@@ -76,7 +78,7 @@
   </main>
   <script src="share-config.js"></script>
   <!-- (원본, 2026-12-15 송찬영 [AI]) <script src="chat.js"></script> -->
-  <script src="chat.js?v=20261215-6"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
+  <script src="chat.js?v=20261215-7"></script>  <!-- 2026-12-15 10:52 송찬영 [AI] 고칠 때마다 v 올림 - 브라우저가 10분간 옛 파일을 쓰던 것 -->
 
 </body>
 </html>
