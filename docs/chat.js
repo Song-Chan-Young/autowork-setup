@@ -111,10 +111,12 @@
       const mineRow = item.memberId === session.memberId;
       const line = document.createElement('li');
       line.className = `row${mineRow ? ' mine' : ''}`;
+      // (원본, 2026-12-15 송찬영 [AI]) if (!mineRow) line.appendChild(avatarEl(avatars.get(item.memberId), item.name));
       if (!mineRow) line.appendChild(avatarEl(avatars.get(item.memberId), item.name));
       const row = document.createElement('div');
       row.className = `message${mineRow ? ' mine' : ''}`;
       line.appendChild(row);
+      if (mineRow) line.appendChild(avatarEl(myAvatar || avatars.get(item.memberId), item.name));   // 2026-12-15 10:52 송찬영 [AI] 내 메시지도 오른쪽에 내 사진
       const meta = document.createElement('div'); meta.className = 'message-meta';
       const author = document.createElement('span'); author.className = 'message-author'; author.textContent = item.name;
       meta.appendChild(author);
@@ -268,6 +270,7 @@
     myAvatar = url;
     try { if (url) localStorage.setItem(AVATAR_KEY, url); else localStorage.removeItem(AVATAR_KEY); } catch (_) { /* 기억 못 해도 이번 입장에는 씀 */ }
     showPreview();
+    if (session) { ui['my-face'].replaceChildren(avatarEl(myAvatar, session.memberName)); render(); }   // 2026-12-15 10:52 송찬영 [AI] 고르자마자 위쪽·내 메시지 사진 바뀜
     return uploadAvatar();
   }
 
