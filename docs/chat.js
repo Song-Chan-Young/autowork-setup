@@ -373,6 +373,7 @@
           const renamed = await request(`/api/chat/rooms/${encodeURIComponent(mine.roomId)}/profile`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${mine.sessionToken}` }, body: JSON.stringify({ name }) }, current);
           if (!renamed || current !== generation) return;
           mine.memberName = typeof renamed.memberName === 'string' ? renamed.memberName : name;
+          if (typeof renamed.memberId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(renamed.memberId)) mine.memberId = renamed.memberId;   // 2026-12-15 송찬영 [AI] 같은 닉네임 있던 사람과 합쳐짐
         }
         joining = false;
         storage('setItem', JSON.stringify(mine));
@@ -460,6 +461,15 @@
     const file = ui['image-input'].files && ui['image-input'].files[0];
     ui['image-input'].value = '';
     if (file) return sendImage(file);
+  });
+  // 2026-12-15 송찬영 [AI] 사진 붙여넣기(Ctrl+V) - 클립보드에 사진이 있을 때만, 글자 붙여넣기는 그대로
+  document.addEventListener('paste', event => {
+    if (!session || ui['chat-view'].hidden) return;
+    const item = Array.from((event.clipboardData && event.clipboardData.items) || []).find(x => x.kind === 'file' && /^image\//.test(x.type));
+    const file = item && item.getAsFile();
+    if (!file) return;
+    event.preventDefault();
+    if (!ui['image-button'].disabled) sendImage(file);
   });
   ui['image-viewer'].addEventListener('click', () => { ui['image-viewer'].hidden = true; ui['image-view'].src = ''; });
 
