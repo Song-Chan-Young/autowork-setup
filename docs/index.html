@@ -103,7 +103,26 @@ async function showNotices(open) {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) showNotices(false); });
 let cur = "";
-function load(u) { cur = u; $("help").hidden = true; $("f").hidden = false; if ($("f").src !== u) $("f").src = u; }
+// (원본, 2026-12-15 송찬영 [AI]) function load(u) { cur = u; $("help").hidden = true; $("f").hidden = false; if ($("f").src !== u) $("f").src = u; }
+// 2026-12-15 송찬영 [AI] 터널 주소가 바뀌어도 이 폰에서 고른 테마는 유지.
+function load(u) {
+  const frame = $("f");
+  $("help").hidden = true;
+  frame.hidden = false;
+  if (cur === u) return;
+  const url = new URL(u, location.href);
+  let theme = "legacy";
+  try { if (localStorage.getItem("autowork-theme") === "buddy") theme = "buddy"; } catch (_) {}
+  url.searchParams.set("theme", theme);
+  cur = u;
+  frame.src = url.href;
+}
+window.addEventListener("message", (event) => {
+  if (!cur || event.source !== $("f").contentWindow || event.origin !== new URL(cur, location.href).origin) return;
+  const { type, value } = event.data || {};
+  if (type !== "autowork-theme" || (value !== "legacy" && value !== "buddy")) return;
+  try { localStorage.setItem("autowork-theme", value); } catch (_) {}
+});
 
 $("reconnect").addEventListener("submit", async (event) => {
   event.preventDefault();

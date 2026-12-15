@@ -22,7 +22,24 @@ label{display:block;margin:10px 0;font-size:14px;color:var(--muted)}label input{
 .done{background:var(--on);border-radius:12px;padding:14px;margin:12px 0;font-size:17px}
 .mine a{display:block;padding:9px 0;color:var(--ink);border-bottom:1px solid var(--line);text-decoration:none}
 #status{color:#8a6d00;min-height:1em;font-size:14px}
-</style></head><body>
+</style>
+<style id="buddyTheme" media="not all">
+/* 2026-12-15 송찬영 [AI] PC·폰에서 여는 약속 화면도 같은 민트 테마 적용. */
+:root{--bg:#eef7f2;--ink:#233a39;--muted:#506e67;--line:#a8c0ba;--on:#e0f0ee;--bar:#9dcabe}
+html{min-height:100%;background:linear-gradient(135deg,#e8f2ed,#c8ded8)}
+body{background:var(--bg);border:1px solid #6b9b96;border-radius:4px;box-shadow:inset 1px 1px #fff}
+h1{margin:0 0 12px;padding:8px 10px;border-radius:3px;background:linear-gradient(#407f91,#266d81 49%,#1e5e72 51%,#34798a);color:#fff;text-shadow:1px 1px #254d50}
+input,select,.opt,.chip,.done{border-radius:3px}
+.btn,.row button,.opt .cf{border:1px solid #8eaaa6;border-radius:3px;background:linear-gradient(#fff,#e2efe9);box-shadow:inset 1px 1px #fff}
+.btn.main,.opt.on .ck{background:#236b76;border-color:#236b76;color:#fff}
+.opt.on{border-color:#6b9b96}
+:is(button,a,input,select,[tabindex]):focus-visible{outline:2px solid #236b76;outline-offset:2px}
+</style>
+<script>
+if (new URLSearchParams(location.search).get("theme") === "buddy") {
+  document.getElementById("buddyTheme").media = "all";
+}
+</script></head><body>
 <section id="create" hidden>
   <h1>약속 투표 만들기</h1>
   <label>제목<input id="title" maxlength="120" placeholder="예: 12월 저녁 모임"></label>
