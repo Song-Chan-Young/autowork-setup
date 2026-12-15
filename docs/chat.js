@@ -239,7 +239,8 @@
   function enter(value) {
     session = value;
     remember(value);   // 2026-12-15 11:30 송찬영 [AI] 서버별 나
-    toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, token: value.sessionToken } });   // 2026-12-15 송찬영 [AI]
+    // (원본, 2026-12-15 송찬영 [AI]) toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, token: value.sessionToken } });
+    toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, memberName: value.memberName, token: value.sessionToken } });   // 2026-12-15 송찬영 [AI] 닉네임도 - 내 것은 알림 안 함
     cursor = null;
     pending = null;
     messages.clear();
@@ -469,12 +470,32 @@
     const file = item && item.getAsFile();
     if (!file) return;
     event.preventDefault();
-    if (!ui['image-button'].disabled) sendImage(file);
+    // (원본, 2026-12-15 송찬영 [AI]) if (!ui['image-button'].disabled) sendImage(file);
+    setPasted(file);   // 바로 안 보냄 - Enter·전송 때
+    ui['message-input'].focus();
   });
   ui['image-viewer'].addEventListener('click', () => { ui['image-viewer'].hidden = true; ui['image-view'].src = ''; });
 
+  // 2026-12-15 송찬영 [AI] 붙여넣은 사진은 입력칸 위에 두고 Enter·전송 때 보냄
+  let pastedImage = null;
+  const pasteBox = document.getElementById('paste-preview'), pasteImg = document.getElementById('paste-image');
+  function setPasted(file) {
+    pastedImage = file;
+    if (pasteImg.src) URL.revokeObjectURL(pasteImg.src);
+    pasteImg.src = file ? URL.createObjectURL(file) : '';
+    if (!file) pasteImg.removeAttribute('src');
+    pasteBox.hidden = !file;
+  }
+  document.getElementById('paste-clear').addEventListener('click', () => { setPasted(null); ui['message-input'].focus(); });
+
   async function send() {
     if (!session || sending || !visible() || composing) return;
+    if (pastedImage) {   // 2026-12-15 송찬영 [AI] 사진 먼저, 글자 있으면 이어서
+      const file = pastedImage;
+      setPasted(null);
+      await sendImage(file);
+      if (!ui['message-input'].value.trim()) return;
+    }
     const body = ui['message-input'].value;
     if (!body.trim() || length(body) > 1000) {
       status('메시지는 공백을 제외한 내용을 포함해 1,000자 이내로 입력해 주세요.');
