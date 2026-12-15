@@ -222,7 +222,8 @@
     ui['server-name'].value = session.serverName;
     ui['member-name'].value = session.memberName;
     ui['room-title'].textContent = session.serverName;
-    ui['member-label'].textContent = `${session.memberName} · 최근 대화 100개`;
+    // (원본, 2026-12-15 송찬영 [AI]) ui['member-label'].textContent = `${session.memberName} · 최근 대화 100개`;
+    ui['member-label'].textContent = session.memberName;   // 2026-12-15 10:37 송찬영 [AI] 「최근 대화 100개」 뺌
     ui['join-view'].hidden = true;
     ui['join-cancel'].hidden = true;   // 2026-12-15 송찬영 [AI]
     ui['chat-view'].hidden = false;
