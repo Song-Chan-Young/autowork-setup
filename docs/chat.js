@@ -2,7 +2,8 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const ui = Object.fromEntries(['join-view', 'join-form', 'server-name', 'member-name', 'join-button', 'chat-view', 'room-title', 'member-label', 'leave-button', 'messages', 'empty-state', 'message-form', 'message-input', 'send-button', 'counter', 'status', 'storage-status',
-    'photo-preview', 'photo-button', 'photo-clear', 'photo-input', 'room-edit', 'my-face', 'join-cancel'].map(id => [id, byId(id)]));   // 2026-12-15 송찬영 [AI] 프로필 사진
+    'photo-preview', 'photo-button', 'photo-clear', 'photo-input', 'room-edit', 'my-face', 'join-cancel',
+    'image-button', 'image-input', 'image-viewer', 'image-view'].map(id => [id, byId(id)]));   // 2026-12-15 송찬영 [AI] 사진 보내기   // 2026-12-15 송찬영 [AI] 프로필 사진
   // 2026-12-15 10:30 송찬영 [AI] 프로필 사진 - 64px JPEG 로 줄여 이 브라우저에 기억하고 입장할 때마다 서버에 올림
   const AVATAR_KEY = 'autowork-chat-avatar-v1';
   const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -11,6 +12,20 @@
   try { myAvatar = localStorage.getItem(AVATAR_KEY) || ''; } catch (_) { /* 저장소 막힘 - 사진 기억 못 함 */ }
   if (!AVATAR.test(myAvatar)) myAvatar = '';
   const SESSION_KEY = 'autowork-chat-session-v1';
+  // 2026-12-15 11:30 송찬영 [AI] 서버별 「나」를 기억 - 같은 서버면 새로 입장하지 않고 닉네임만 바꿈(한 브라우저 = 한 서버에 한 사람)
+  const SESSIONS_KEY = 'autowork-chat-sessions-v1';
+  const IMAGE = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+  const images = new Map();      // 메시지 id → 사진 data URL
+  const loadingImages = new Set();
+  function knownSessions() {
+    try { const all = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '{}'); return all && typeof all === 'object' ? all : {}; }
+    catch (_) { return {}; }
+  }
+  function remember(value, drop) {
+    const all = knownSessions();
+    if (drop) delete all[value.serverName]; else all[value.serverName] = value;
+    try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(all)); } catch (_) { /* 기억 못 해도 이번 입장은 됨 */ }
+  }
   const length = value => Array.from(value).length;
   const normalize = value => value.normalize('NFC').trim();
   let api = '';
@@ -57,6 +72,7 @@
     ui['join-button'].disabled = joining || !api;
     ui['join-button'].textContent = joining ? '입장 중…' : '입장';
     ui['send-button'].disabled = sending || !session || !visible();
+    ui['image-button'].disabled = ui['send-button'].disabled;   // 2026-12-15 송찬영 [AI]
     ui['send-button'].textContent = sending ? '전송 중…' : '전송';
     ui.counter.textContent = `${length(ui['message-input'].value).toLocaleString('ko-KR')} / 1,000`;
   }
@@ -129,7 +145,10 @@
       time.textContent = new Date(item.createdAt).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
       meta.appendChild(time);
       const body = document.createElement('p'); body.className = 'message-body'; body.textContent = item.body;
-      row.append(meta, body);
+      // (원본, 2026-12-15 송찬영 [AI]) row.append(meta, body);
+      row.append(meta);
+      if (item.body) row.appendChild(body);
+      if (item.hasImage) row.appendChild(imageEl(item.id));   // 2026-12-15 11:30 송찬영 [AI] 사진 메시지
       // (원본, 2026-12-15 송찬영 [AI]) return row;
       return line;
     });
@@ -142,10 +161,13 @@
   function validMessage(item) {
     return item && Number.isSafeInteger(item.id) && item.id > 0 &&
       typeof item.memberId === 'string' && typeof item.name === 'string' && typeof item.body === 'string' &&
-      typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) && Math.abs(item.createdAt) <= 8640000000000000;
+      typeof item.createdAt === 'number' && Number.isFinite(item.createdAt) && Math.abs(item.createdAt) <= 8640000000000000 &&
+      (item.hasImage === undefined || typeof item.hasImage === 'boolean');   // 2026-12-15 송찬영 [AI] 사진 메시지
   }
 
-  function returnToJoin(text, clearDraft) {
+  // (원본, 2026-12-15 송찬영 [AI]) function returnToJoin(text, clearDraft) {
+  function returnToJoin(text, clearDraft, expired) {
+    if (expired && session) remember(session, true);   // 2026-12-15 송찬영 [AI] 만료된 나는 잊음(나가기는 기억 - 다시 들어오면 같은 사람)
     stop();
     session = null;
     pending = null;
@@ -165,7 +187,7 @@
 
   function failure(error, action) {
     if ([401, 403, 404].includes(error.status)) {
-      returnToJoin('참여 정보가 만료되었거나 더 이상 유효하지 않습니다. 다시 입장해 주세요.', false);
+      returnToJoin('참여 정보가 만료되었거나 더 이상 유효하지 않습니다. 다시 입장해 주세요.', false, true);
       return;
     }
     if (error.status === 429) status('요청이 많습니다. 잠시 후 다시 시도해 주세요. 입력 내용은 유지됩니다.');
@@ -216,6 +238,7 @@
 
   function enter(value) {
     session = value;
+    remember(value);   // 2026-12-15 11:30 송찬영 [AI] 서버별 나
     toApp({ type: 'autowork-chat-session', session: { roomId: value.roomId, memberId: value.memberId, token: value.sessionToken } });   // 2026-12-15 송찬영 [AI]
     cursor = null;
     pending = null;
@@ -275,20 +298,24 @@
     return uploadAvatar();
   }
 
-  // 고른 사진을 가운데 정사각형으로 잘라 64px JPEG 로 줄임(약 3KB)
-  function shrink(file) {
+  // (원본, 2026-12-15 송찬영 [AI]) function shrink(file) - 가운데 정사각형 64px 만
+  // 2026-12-15 11:30 송찬영 [AI] 프로필(square 64px)·사진 메시지(긴 변 800px) 같이 씀. 흰 바탕 JPEG
+  function resize(file, max, square, quality) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       const src = URL.createObjectURL(file);
       img.onload = () => {
-        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h);
+        const scale = Math.min(1, max / Math.max(w, h));
+        const cw = square ? max : Math.max(1, Math.round(w * scale)), ch = square ? max : Math.max(1, Math.round(h * scale));
         const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 64;
+        canvas.width = cw; canvas.height = ch;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 64, 64);   // 투명 PNG 가 JPEG 에서 검게 되지 않게
-        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 64, 64);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);   // 투명 PNG 가 JPEG 에서 검게 되지 않게
+        if (square) ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, cw, ch);
+        else ctx.drawImage(img, 0, 0, cw, ch);
         URL.revokeObjectURL(src);
-        resolve(canvas.toDataURL('image/jpeg', 0.8));
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => { URL.revokeObjectURL(src); reject(new Error('image')); };
       img.src = src;
@@ -314,7 +341,7 @@
     ui['photo-input'].value = '';
     if (!file) return;
     try {
-      const url = await shrink(file);
+      const url = await resize(file, 64, true, 0.8);   // (원본, 2026-12-15 송찬영 [AI]) await shrink(file)
       if (!AVATAR.test(url) || url.length > 12000) throw new Error('size');
       await setAvatar(url);
       status('');
@@ -338,6 +365,25 @@
     const current = generation;
     joining = true;
     controls(); status('입장 중입니다…');
+    // 2026-12-15 11:30 송찬영 [AI] 이 서버에 들어간 적 있으면 그 「나」 그대로 - 닉네임이 다르면 이름만 바꿈
+    const mine = knownSessions()[serverName];
+    if (validSession(mine) && mine.serverName === serverName) {
+      try {
+        if (mine.memberName !== name) {
+          const renamed = await request(`/api/chat/rooms/${encodeURIComponent(mine.roomId)}/profile`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${mine.sessionToken}` }, body: JSON.stringify({ name }) }, current);
+          if (!renamed || current !== generation) return;
+          mine.memberName = typeof renamed.memberName === 'string' ? renamed.memberName : name;
+        }
+        joining = false;
+        storage('setItem', JSON.stringify(mine));
+        status('');
+        return await enter(mine);
+      } catch (error) {
+        if (current !== generation) return;
+        if (![401, 403, 404].includes(error.status)) { joining = false; controls(); failure(error, 'join'); return; }
+        remember(mine, true);   // 만료 - 아래에서 새로 입장
+      }
+    }
     try {
       const data = await request('/api/chat/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ serverName, name }) }, current);
       if (!data || current !== generation) return;
@@ -361,6 +407,61 @@
     window.crypto.getRandomValues(bytes);
     return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
   }
+
+  // 2026-12-15 11:30 송찬영 [AI] 사진 메시지 ------------------------------------------
+  function imageEl(id) {
+    const url = images.get(id);
+    if (!url) {
+      loadImage(id);
+      const wait = document.createElement('p'); wait.className = 'image-wait'; wait.textContent = '사진 불러오는 중…';
+      return wait;
+    }
+    const img = document.createElement('img');
+    img.className = 'chat-image'; img.alt = '보낸 사진'; img.src = url;
+    img.addEventListener('click', () => { ui['image-view'].src = url; ui['image-viewer'].hidden = false; });
+    return img;
+  }
+
+  async function loadImage(id) {
+    if (!session || loadingImages.has(id)) return;
+    loadingImages.add(id);
+    const current = generation;
+    try {
+      const data = await request(`/api/chat/rooms/${encodeURIComponent(session.roomId)}/images/${id}`, { headers: { authorization: `Bearer ${session.sessionToken}` } }, current);
+      if (data && current === generation && typeof data.image === 'string' && IMAGE.test(data.image)) { images.set(id, data.image); render(); }
+    } catch (_) { /* 다음 그릴 때 다시 받음 */ }
+    finally { loadingImages.delete(id); }
+  }
+
+  async function sendImage(file) {
+    if (!session || sending) return;
+    let url;
+    try { url = await resize(file, 800, false, 0.8); } catch (_) { status('이 사진은 보낼 수 없습니다. 다른 사진을 골라 주세요.'); return; }
+    if (!IMAGE.test(url) || url.length > 300000) { status('사진이 너무 큽니다. 다른 사진을 골라 주세요.'); return; }
+    const current = generation;
+    sending = true; controls(); status('사진 보내는 중…');
+    try {
+      const data = await request(`/api/chat/rooms/${encodeURIComponent(session.roomId)}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.sessionToken}` }, body: JSON.stringify({ body: '', clientId: clientId(), image: url }) }, current);
+      if (!data || current !== generation) return;
+      if (!validMessage(data.message)) throw new Error('Invalid sent message');
+      images.set(data.message.id, url);
+      messages.set(data.message.id, data.message);
+      render(true);
+      status('');
+    } catch (error) {
+      if (current === generation) failure(error, 'send');
+    } finally {
+      if (current === generation) { sending = false; controls(); }
+    }
+  }
+
+  ui['image-button'].addEventListener('click', () => ui['image-input'].click());
+  ui['image-input'].addEventListener('change', () => {
+    const file = ui['image-input'].files && ui['image-input'].files[0];
+    ui['image-input'].value = '';
+    if (file) return sendImage(file);
+  });
+  ui['image-viewer'].addEventListener('click', () => { ui['image-viewer'].hidden = true; ui['image-view'].src = ''; });
 
   async function send() {
     if (!session || sending || !visible() || composing) return;
