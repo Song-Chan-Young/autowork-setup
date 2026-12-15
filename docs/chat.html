@@ -15,6 +15,15 @@
     #chat-view{display:flex;flex:1;min-height:0;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}.room-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 14px}.room-heading{min-width:0}.room-heading h1{margin:0 0 3px;overflow-wrap:anywhere;font-size:18px}#member-label{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
     .history{position:relative;flex:1;min-height:80px;display:flex;flex-direction:column;overflow:hidden}#messages{list-style:none;margin:0;padding:14px;flex:1;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}#empty-state{position:absolute;top:24px;left:16px;right:16px;text-align:center;font-size:14px;color:var(--muted);pointer-events:none}.message{width:fit-content;max-width:90%;border:1px solid #e6e9ee;border-radius:11px;padding:9px 12px;margin:0 0 10px;background:#f6f7f9}.message.mine{margin-left:auto;background:#edf3ff;border-color:#dae4f9}.message-meta{display:flex;align-items:baseline;gap:7px;font-size:12px;flex-wrap:wrap;color:var(--muted)}.message-author{font-weight:700;color:#414955}.message time{font-size:11px}.message-body{white-space:pre-wrap;line-height:1.5;margin:4px 0 0}
     #message-form{border-top:1px solid var(--line);padding:10px 12px max(10px,env(safe-area-inset-bottom))}.composer{display:flex;gap:8px;align-items:flex-end}.composer label{flex:1;min-width:0}.composer textarea{display:block;margin-top:5px}.composer button{margin-bottom:2px}.input-help{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}#counter{white-space:nowrap}#status,#storage-status{font-size:13px;line-height:1.45;overflow-wrap:anywhere}#status{color:#934219}#status:empty,#storage-status:empty{display:none}#storage-status{color:var(--muted)}
+    /* 2026-12-15 10:30 송찬영 [AI] 창 전체를 채팅으로(가운데 720px 상자 없앰) · 프로필 사진 */
+    main{max-width:none;padding:8px}
+    .avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;object-fit:cover;background:#c9d3e3;color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+    .row{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}.row .message{margin:0}.row.mine{justify-content:flex-end}
+    .photo-pick{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.photo-pick input{display:none}.photo-pick .avatar{width:44px;height:44px}.photo-btn{min-height:36px;padding:6px 12px;font-size:14px;font-weight:400}
+    .room-tools{display:flex;gap:8px;align-items:center}
+    .room-edit{display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;padding:4px 6px;text-align:left;border-radius:10px}.room-edit:hover{background:#f1f4f9}
+    .room-edit #room-title{display:block;font-size:18px;font-weight:700;overflow-wrap:anywhere}.room-edit #member-label{display:block}
+    .join-actions{display:flex;gap:8px}.join-actions button{flex:1}
     @media(max-width:480px){main{padding:8px;gap:5px}.card{padding:17px}.room-header{padding:10px}#messages{padding:10px}.message{max-width:94%}#message-form{padding-left:9px;padding-right:9px}.composer{gap:6px}.composer button{padding:10px 12px}.input-help .keyboard-hint{font-size:11px}}
     @media(max-height:450px){main{padding-top:5px;padding-bottom:5px}.room-header{padding-top:6px;padding-bottom:6px}textarea{min-height:48px}.input-help .keyboard-hint{display:none}}
   </style>
@@ -25,16 +34,23 @@
       <h1 id="join-title">서버 채팅</h1>
       <p class="notice">같은 서버 이름으로 입장한 사람과 대화합니다. <strong>서버 이름을 아는 사람은 누구나 입장할 수 있습니다.</strong> 닉네임은 표시 이름이며 같은 닉네임도 사용할 수 있습니다.</p>
       <form id="join-form">
-        <label for="server-name">서버 이름<input id="server-name" name="serverName" autocomplete="off" placeholder="예: 친구들" required aria-describedby="join-help"></label>
-        <label for="member-name">닉네임<input id="member-name" name="name" autocomplete="nickname" placeholder="대화에 표시할 이름" required></label>
-        <button id="join-button" type="submit">입장</button>
+        <!-- (원본, 2026-12-15 송찬영 [AI]) 서버 이름·닉네임 기본값 없음 -->
+        <!-- 2026-12-15 10:30 송찬영 [AI] 기본 서버 「로비」 · 기본 닉네임 「바보」 · 프로필 사진 -->
+        <label for="server-name">서버 이름<input id="server-name" name="serverName" autocomplete="off" placeholder="예: 친구들" value="로비" required aria-describedby="join-help"></label>
+        <label for="member-name">닉네임<input id="member-name" name="name" autocomplete="nickname" placeholder="대화에 표시할 이름" value="바보" required></label>
+        <div class="photo-pick"><span class="avatar" id="photo-preview" aria-hidden="true"></span>프로필 사진<button type="button" class="photo-btn" id="photo-button">사진 고르기</button><button type="button" class="photo-btn" id="photo-clear">지우기</button><input type="file" id="photo-input" accept="image/*"></div>
+        <!-- (원본, 2026-12-15 송찬영 [AI]) <button id="join-button" type="submit">입장</button> -->
+        <div class="join-actions"><button id="join-cancel" type="button" hidden>취소</button><button id="join-button" type="submit">입장</button></div>
       </form>
       <p class="notice retention" id="join-help">서버 이름 60자 · 닉네임 30자. 최근 대화 100개를 표시하며, 30일이 지난 메시지와 30일 동안 활동 없는 참여 정보는 정리됩니다. 참여 정보는 이 브라우저에 기억합니다.</p>
     </section>
     <section id="chat-view" aria-labelledby="room-title" hidden>
       <header class="room-header">
-        <div class="room-heading"><h1 id="room-title"></h1><p id="member-label"></p></div>
-        <button id="leave-button" type="button">나가기</button>
+        <!-- (원본, 2026-12-15 송찬영 [AI]) <div class="room-heading"><h1 id="room-title"></h1><p id="member-label"></p></div> -->
+        <!-- 2026-12-15 10:35 송찬영 [AI] 서버 이름·프로필을 누르면 바꾸는 화면 -->
+        <button type="button" id="room-edit" class="room-edit" aria-label="서버·프로필 바꾸기"><span class="avatar" id="my-face" aria-hidden="true"></span><span class="room-heading"><span id="room-title"></span><span id="member-label"></span></span></button>
+        <!-- (원본, 2026-12-15 송찬영 [AI]) <button id="leave-button" type="button">나가기</button> -->
+        <div class="room-tools"><button id="leave-button" type="button">나가기</button></div>
       </header>
       <div class="history">
         <ol id="messages" role="log" aria-label="대화 메시지" aria-live="polite" aria-relevant="additions" tabindex="0"></ol>
