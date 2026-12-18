@@ -112,7 +112,8 @@ function load(u) {
   if (cur === u) return;
   const url = new URL(u, location.href);
   let theme = "legacy";
-  try { if (localStorage.getItem("autowork-theme") === "buddy") theme = "buddy"; } catch (_) {}
+  // (원본, 2026-12-18 송찬영 [AI]) try { if (localStorage.getItem("autowork-theme") === "buddy") theme = "buddy"; } catch (_) {}
+  try { const saved = localStorage.getItem("autowork-theme"); if (saved === "buddy" || saved === "retro") theme = saved; } catch (_) {}
   url.searchParams.set("theme", theme);
   cur = u;
   frame.src = url.href;
@@ -120,7 +121,8 @@ function load(u) {
 window.addEventListener("message", (event) => {
   if (!cur || event.source !== $("f").contentWindow || event.origin !== new URL(cur, location.href).origin) return;
   const { type, value } = event.data || {};
-  if (type !== "autowork-theme" || (value !== "legacy" && value !== "buddy")) return;
+  // (원본, 2026-12-18 송찬영 [AI]) if (type !== "autowork-theme" || (value !== "legacy" && value !== "buddy")) return;
+  if (type !== "autowork-theme" || (value !== "legacy" && value !== "buddy" && value !== "retro")) return;
   try { localStorage.setItem("autowork-theme", value); } catch (_) {}
 });
 
