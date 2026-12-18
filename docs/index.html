@@ -111,9 +111,11 @@ function load(u) {
   frame.hidden = false;
   if (cur === u) return;
   const url = new URL(u, location.href);
-  let theme = "legacy";
+  // (원본, 2026-12-18 송찬영 [AI]) let theme = "legacy";
+  let theme = "retro";   // 2026-12-18 송찬영 [AI] 고른 적 없으면 윈도우 레트로가 기본
   // (원본, 2026-12-18 송찬영 [AI]) try { if (localStorage.getItem("autowork-theme") === "buddy") theme = "buddy"; } catch (_) {}
-  try { const saved = localStorage.getItem("autowork-theme"); if (saved === "buddy" || saved === "retro") theme = saved; } catch (_) {}
+  // (원본, 2026-12-18 송찬영 [AI]) try { const saved = localStorage.getItem("autowork-theme"); if (saved === "buddy" || saved === "retro") theme = saved; } catch (_) {}
+  try { const saved = localStorage.getItem("autowork-theme"); if (saved === "buddy" || saved === "legacy") theme = saved; } catch (_) {}
   url.searchParams.set("theme", theme);
   cur = u;
   frame.src = url.href;
